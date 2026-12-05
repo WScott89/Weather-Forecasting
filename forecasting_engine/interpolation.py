@@ -1,4 +1,5 @@
 import heapq
+from math import sqrt
 
 class KDNode:
     """Used to store data points in a KD-Tree"""
@@ -102,3 +103,35 @@ def query_nearest_points(tree: KDNode, target: tuple, k: int=1) -> list[tuple]:
     results.sort(key=lambda x: x[0])
 
     return results
+
+def interpolate_idw(tree, given_values, target, k=8, power=2):
+    """Interpolates a point using the k nearest points and a KD-Tree.
+    
+        :tree: The KD-Tree being used for positions of given values.
+        :given_values: List of known values.
+        :target: The point being interpolated.
+        :k: How many points are being used for interpolation.
+        :power: How nearby points are weighted by distance (0 is all points are equal)"""
+
+    nearest = query_nearest_points(tree, target, k=k)
+
+    # Check if target is exactly at a measured location
+    for square_distance, index in nearest:
+        if square_distance == 0:
+            return given_values[index]
+
+    weighted_sum = 0.0
+    weight_sum = 0.0
+
+    for square_distance, index in nearest:
+        # Find actual distance
+        distance = sqrt(square_distance)
+
+        # Formula for weighting points
+        # When power is 2 the formula is the inverse square law
+        weight = 1.0 / distance ** power
+
+        weighted_sum += weight * given_values[index]
+        weight_sum += weight
+
+    return weighted_sum / weight_sum
