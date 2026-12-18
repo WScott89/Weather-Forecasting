@@ -1,6 +1,5 @@
 from libc.stdlib cimport malloc, free
 
-# Stores a 2-Dimensional point
 cdef struct Point:
     """Stores a two dimensional point: (x, y)"""
     double x
@@ -62,3 +61,38 @@ def InitialisePointArray(point_list: list) -> PointArray:
         )
 
     return array
+
+cdef class IndexArray:
+    """Stores an array of indices corresponding to points in the point array"""
+    cdef int* indices
+    cdef int length
+
+    def __cinit__(self, int length):
+        self.length = length
+        self.indices = NULL
+
+        # Allocate space for indices
+        self.indices = <int*>malloc(
+            length * sizeof(int)
+        )
+
+        # Check indices was allocated
+        if self.indices == NULL:
+            raise MemoryError("Array initialisation failed")
+
+    def __dealloc__(self):
+        if self.indices != NULL:
+            free(self.indices)
+
+def BuildIndicesArray(const PointArray points):
+    """ Creates an IndexArray of indices corresponding to the points in the PointArray entered. These
+        indices are used for the creation of a k-d tree.
+    """
+    cdef int length = points.length
+    cdef int i
+    cdef IndexArray indices = IndexArray(length)
+
+    for i in range(length):
+        indices.indices[i] = i
+
+    return indices
