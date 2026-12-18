@@ -1,5 +1,6 @@
 include "points.pxi"
 
+#----------- structs -----------#
 cdef struct KDNode:
     """Stores a k-d tree node"""
     Point point
@@ -9,6 +10,7 @@ cdef struct KDNode:
     KDNode* right
     KDNode* left
 
+#------------ helper functions ---------#
 cdef void _swap(IndexArray indices, int a, int b):
     """Swaps two indices at index a & b of the IndexArray"""
     cdef int temp = indices.indices[a]
@@ -105,6 +107,7 @@ cdef KDNode* _build_kd_node(Point point, int index, int axis, KDNode* right, KDN
 
     return node
 
+#---------- public functions ------------#
 cdef KDNode* build_kd_tree(PointArray points, IndexArray indices, int start, int end, int depth = 0):
     """ Recursively builds a K-Dimensional Tree for Inverse Distance Weighting interpolation.
         The tree is constructed based on the points in the entered PointArray, the IndexArray
