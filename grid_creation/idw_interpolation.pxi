@@ -1,7 +1,3 @@
-include "points.pxi"
-include "kd_tree.pxi"
-include "kd_tree_queries.pxi"
-
 cdef double idw_interpolation(KDNode* tree, given_values, Point target, int k):
     """ Interpolates a numerical value for a given point (target) in space using near points and
         weighting based on the inverse of the distance. k is the amount of other points to be used

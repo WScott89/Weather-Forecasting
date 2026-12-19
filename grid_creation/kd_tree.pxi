@@ -1,4 +1,4 @@
-include "points.pxi"
+from libc.stdlib cimport malloc, free
 
 #----------- structs -----------#
 cdef struct KDNode:
@@ -149,3 +149,12 @@ cdef KDNode* build_kd_tree(PointArray p_arr, IndexArray i_arr, int start, int en
     node = _build_kd_node(p_arr.points[median_index], median_index, axis, right, left)
 
     return node
+
+cdef void free_kd_tree(KDNode* node):
+    if node == NULL:
+        return
+
+    free_kd_tree(node.left)
+    free_kd_tree(node.right)
+
+    free(node)

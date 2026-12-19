@@ -1,8 +1,5 @@
 from libc.stdlib cimport malloc, free
 
-include "points.pxi"
-include "kd_tree.pxi"
-
 # --------------- structs ------------#
 cdef struct QueryReturn:
     """ How query_nearest_points() returns data. Stores distance (squared) as a double
