@@ -5,7 +5,9 @@ include "kd_tree.pxi"
 
 # --------------- structs ------------#
 cdef struct QueryReturn:
-    """How query_nearest_points() returns data"""
+    """ How query_nearest_points() returns data. Stores distance (squared) as a double
+        and the index of the point the distance was derived from.
+    """
     double distance
     int index
 
@@ -104,7 +106,7 @@ cdef QueryReturn* query_nearest_points(KDNode* tree, Point* target, int k, int* 
         raise ValueError("k must be greater than zero")
 
     # Allocate space for the heap
-    heap = <QueryReturn*>malloc(<size_t>k * sizeof(QueryReturn))
+    heap = <QueryReturn*>malloc(k * sizeof(QueryReturn))
 
     if heap == NULL:
         raise MemoryError("Could not allocate query results")
@@ -113,5 +115,8 @@ cdef QueryReturn* query_nearest_points(KDNode* tree, Point* target, int k, int* 
 
     _search_node(tree, target, heap, result_count, k)
 
+    return heap
+
 cdef void clear_heap(QueryReturn* heap):
-    free(heap)
+    if heap != NULL:
+        free(heap)

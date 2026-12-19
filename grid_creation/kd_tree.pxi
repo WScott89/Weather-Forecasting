@@ -11,21 +11,24 @@ cdef struct KDNode:
     KDNode* left
 
 #------------ helper functions ---------#
-cdef void _swap(IndexArray indices, int a, int b):
+cdef void _swap(IndexArray arr, int a, int b):
     """Swaps two indices at index a & b of the IndexArray"""
-    cdef int temp = indices.indices[a]
-    indices.indices[a] = indices.indices[b]
-    indices.indices[b] = temp
+    cdef int temp = arr.index[a]
+    arr.index[a] = arr.index[b]
+    arr.index[b] = temp
 
-cdef int _compare_points(PointArray points, int a, int b, int axis):
+cdef int _compare_points(PointArray arr, int a, int b, int axis):
     """Compares two points at a & b. Returns true if a > b"""
+    cdef double value_a
+    cdef double value_b
+
     # Uses either the x or y axis dependent on axis
     if axis == 0:
-        value_a = points.point_array[a].x
-        value_b = points.point_array[b].x
+        value_a = arr.points[a].x
+        value_b = arr.points[b].x
     else:
-        value_a = points.point_array[a].y
-        value_b = points.point_array[b].y
+        value_a = arr.points[a].y
+        value_b = arr.points[b].y
 
     # If points have distinct values
     if value_a != value_b:
@@ -34,7 +37,7 @@ cdef int _compare_points(PointArray points, int a, int b, int axis):
     # Use the index as the tiebreaker
     return a > b
     
-cdef int _partition(PointArray points, IndexArray indices, int low, int high, int axis):
+cdef int _partition(PointArray p_arr, IndexArray i_arr, int low, int high, int axis):
     """ Partitions the given interval in IndexArray [low, high] into unordered values less than
         a pivot and unordered values greater than the pivot
     """
@@ -43,16 +46,16 @@ cdef int _partition(PointArray points, IndexArray indices, int low, int high, in
     cdef int pivot
 
     # Median-of-three pivot selection, arranges low mid & high into ascending order
-    if _compare_points(points, indices.indices[low], indices.indices[mid], axis):
-        _swap(indices, low, mid)
+    if _compare_points(p_arr, i_arr.index[low], i_arr.index[mid], axis):
+        _swap(i_arr, low, mid)
 
-    if _compare_points(points, indices.indices[low], indices.indices[high], axis):
-        _swap(indices, low, high)
+    if _compare_points(p_arr, i_arr.index[low], i_arr.index[high], axis):
+        _swap(i_arr, low, high)
 
-    if _compare_points(points, indices.indices[mid], indices.indices[high], axis):
-        _swap(indices, mid, high)
+    if _compare_points(p_arr, i_arr.index[mid], i_arr.index[high], axis):
+        _swap(i_arr, mid, high)
 
-    pivot = indices.indices[mid]
+    pivot = i_arr.index[mid]
 
     cdef int i = low
     cdef int j = high
@@ -60,28 +63,28 @@ cdef int _partition(PointArray points, IndexArray indices, int low, int high, in
 
     while True:
         # Swap data values that are on the wrong side of the partition
-        while _compare_points(points, indices.indices[i], pivot, axis):
+        while _compare_points(p_arr, i_arr.index[i], pivot, axis):
             i += 1
 
-        while _compare_points(points, pivot, indices.indices[j], axis):
+        while _compare_points(p_arr, pivot, i_arr.index[j], axis):
             j -= 1
 
         # Terminates loop and returns pivot
         if i >= j:
             return j
 
-        _swap(indices, i, j)
+        _swap(i_arr, i, j)
 
         i += 1
         j -= 1
 
-cdef int _quickselect(PointArray points, IndexArray indices, int low, int high, int median, int axis):
-    """Gets the median of points between [a, b] and partitions indices accordingly"""
+cdef int _quickselect(PointArray p_arr, IndexArray i_arr, int low, int high, int median, int axis):
+    """Gets the median of points between [a, b] and partitions indices accordingly. Returns median"""
     cdef int pivot_index
 
     while low < high:
         # Also partitions indices 
-        pivot_index = _partition(points, indices, low, high, axis)
+        pivot_index = _partition(p_arr, i_arr, low, high, axis)
 
         if median <= pivot_index:
             high = pivot_index
@@ -108,7 +111,7 @@ cdef KDNode* _build_kd_node(Point point, int index, int axis, KDNode* right, KDN
     return node
 
 #---------- public functions ------------#
-cdef KDNode* build_kd_tree(PointArray points, IndexArray indices, int start, int end, int depth = 0):
+cdef KDNode* build_kd_tree(PointArray p_arr, IndexArray i_arr, int start, int end, int depth = 0):
     """ Recursively builds a K-Dimensional Tree for Inverse Distance Weighting interpolation.
         The tree is constructed based on the points in the entered PointArray, the IndexArray
         being their indices. Start & end represent what part of the index list is being split
@@ -133,16 +136,16 @@ cdef KDNode* build_kd_tree(PointArray points, IndexArray indices, int start, int
     median = start + (end - start) // 2
 
     # Partition around median
-    _quickselect(points, indices, start, end-1, median, axis)
+    _quickselect(p_arr, i_arr, start, end-1, median, axis)
 
     # Retrieve original point index
-    median_index = indices.indices[median]
+    median_index = i_arr.index[median]
 
     # Build child nodes recursively
-    left  = build_kd_tree(points, indices, start, median, depth + 1)
-    right = build_kd_tree(points, indices, median + 1, end, depth + 1)
+    left  = build_kd_tree(p_arr, i_arr, start, median, depth + 1)
+    right = build_kd_tree(p_arr, i_arr, median + 1, end, depth + 1)
 
     # Create current node
-    node = _build_kd_node(points.point_array[median_index], median_index, axis, right, left)
+    node = _build_kd_node(p_arr.points[median_index], median_index, axis, right, left)
 
     return node
