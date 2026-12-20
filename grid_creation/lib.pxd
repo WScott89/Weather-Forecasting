@@ -60,6 +60,15 @@ cpdef InterpolateFieldWeatherParameters(PyGridOfPoints grid, list[WeatherNode] n
     cdef int n = len(nodes)
     cdef KDNode* tree
 
+    cdef int x_len = grid.x_len()
+    cdef int y_len = grid.y_len()
+
+    cdef Point target
+    cdef WeightArray weights
+    cdef int k = 5
+    cdef int i = 0
+    cdef int index
+
     # ----------------- Initialisation of arrays ------------------ #
 
     cdef PointArray point_array_true
@@ -89,7 +98,7 @@ cpdef InterpolateFieldWeatherParameters(PyGridOfPoints grid, list[WeatherNode] n
     )
 
     # Create humidity array
-    humidity_array_true_array_true = allocate_memory_value_array(n)
+    humidity_array_true = allocate_memory_value_array(n)
     populate_value_array(
         humidity_array_true, 
         [node.weather_data.humidity for node in nodes]
@@ -123,6 +132,68 @@ cpdef InterpolateFieldWeatherParameters(PyGridOfPoints grid, list[WeatherNode] n
         [node.weather_data.pressure for node in nodes]
     )
 
+    # --------------------- Checks for env --------------------- #
+    
+    if len(nodes) == 0:
+        raise ValueError("Cannot interpolate an empty dataset")
+
+    if grid.x_num < 2 or grid.y_num < 2:
+        raise ValueError("Grid dimensions must be at least 2")
+
     # --------------------- K Dimensional Tree ----------------- #
 
     tree = build_kd_tree(point_array_true, index_array_true, start=0, end=point_array_true.length, depth=0)
+
+    # --------------------- Interpolating Field ---------------- #
+
+    node_array = []
+
+    weights = allocate_memory_weight_array(k)
+
+    for y in range(y_len):
+        row = []
+        for x in range(x_len):
+            target.x = grid.grid[y][x].x
+            target.y = grid.grid[y][x].y
+
+            index = get_idw_weights(tree, target, weights, k=k)
+
+            if index == -1:
+                temperature     = interpolate_value(weights, temperature_array_true)
+                humidity        = interpolate_value(weights, humidity_array_true)
+                wind_speed      = interpolate_value(weights, wind_speed_array_true)
+                wind_direction  = interpolate_value(weights, wind_direction_array_true)
+                precipitation   = interpolate_value(weights, precipitation_array_true)
+                pressure        = interpolate_value(weights, pressure_array_true)
+
+            else:
+                temperature     = temperature_array_true.values[index]
+                humidity        = humidity_array_true.values[index]
+                wind_speed      = wind_speed_array_true.values[index]
+                wind_direction  = wind_direction_array_true.values[index]
+                precipitation   = precipitation_array_true.values[index]
+                pressure        = pressure_array_true.values[index]
+
+            data = WeatherData(temperature, humidity, wind_speed, wind_direction, precipitation, pressure)
+            row.append(WeatherNode(node_id=i, longitude=target.x, latitude=target.y, weather_data=data))
+
+            i += 1
+
+        node_array.append(row)
+
+    free_weight_array(&weights)
+
+    free_point_array(point_array_true)
+    free_index_array(index_array_true)
+
+    free_value_array(temperature_array_true)
+    free_value_array(humidity_array_true)
+    free_value_array(wind_speed_array_true)
+    free_value_array(wind_direction_array_true)
+    free_value_array(precipitation_array_true)
+    free_value_array(pressure_array_true)
+
+    free_kd_tree(tree)
+
+    return node_array
+        
