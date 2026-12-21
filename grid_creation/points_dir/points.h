@@ -1,3 +1,6 @@
+#ifndef POINTS_H
+#define POINTS_H
+
 #include<stdlib.h>
 
 // ------------ Structs ------------ //
@@ -31,14 +34,6 @@ typedef struct value_array {
 
 // ------------ Functions ------------ //
 
-int assign_point (point_array arr, double x, double y, size_t index);
-
-int assign_value (value_array arr, double v, size_t index);
-
-point_array allocate_memory_point_array (size_t n);
-
-value_array allocate_memory_value_array (size_t n);
-
 index_array build_index_array (const point_array points);
 
 void free_point_array (point_array *arr);
@@ -46,3 +41,7 @@ void free_point_array (point_array *arr);
 void free_index_array (index_array *arr);
 
 void free_value_array (value_array *arr);
+
+// ------------ End of Functions ------------ //
+
+#endif

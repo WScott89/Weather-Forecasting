@@ -1,4 +1,7 @@
-#include<points.h>
+#ifndef KD_TREE_H
+#define KD_TREE_H
+
+#include"points.h"
 
 /* Holds a kd_node and its child nodes */
 typedef struct kd_node {
@@ -6,8 +9,8 @@ typedef struct kd_node {
     size_t index;
     int axis;
 
-    kd_node* right;
-    kd_node* left;
+    struct kd_node* right;
+    struct kd_node* left;
 } kd_node;
 
 /* How queries for points close to a target point are returned */
@@ -30,3 +33,5 @@ void free_kd_tree(kd_node* node);
 priority_queue query_nearest_points (const kd_node* node, const point* target, int k);
 
 void free_priority_queue (priority_queue var);
+
+#endif

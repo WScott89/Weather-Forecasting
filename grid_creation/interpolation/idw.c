@@ -1,5 +1,7 @@
 #include"idw.h"
 
+#include<math.h>
+
 /* Allocates memory for a weight_array */
 static weight_array allocate_memory_weight_array (int k) {
     weight_array var;
@@ -70,7 +72,7 @@ void free_weight_array (weight_array arr) {
     k to find the k nearest points weights using the inverse square formula. If a point has an identical position to the
     target point the weight array is returned with a length of 0 and the exact_index in the first element of weight_array.i_arr
 */
-weight_array* get_idw_weights (const kd_node* tree, const point* target, int k) {
+weight_array get_idw_weights (const kd_node* tree, const point* target, int k) {
     int num_points = 5;
     int point_match = 0;
     size_t exact_index = 0;
@@ -113,16 +115,16 @@ weight_array* get_idw_weights (const kd_node* tree, const point* target, int k) 
         arr.length = 0;
         arr.i_arr[0] = exact_index;
 
-        return &arr;
+        return arr;
     } else {
-        return &arr;
+        return arr;
     }
 }
 
 /*  Interpolates the value for a point using the given weight_array & value_array. Uses
     Inverse Distance Weighting for interpolation.
 */
-double interpolate_value_idw (weight_array* weights, value_array* given_values) {
+double interpolate_value_idw (const weight_array* weights, const value_array* given_values) {
     int k = (int)weights->length;
 
     double weighted_sum = 0.0;
@@ -140,7 +142,7 @@ double interpolate_value_idw (weight_array* weights, value_array* given_values) 
     }
 
     if (weight_sum = 0.0) {
-        return;
+        return NAN;
     }
 
     return weighted_sum / weight_sum;

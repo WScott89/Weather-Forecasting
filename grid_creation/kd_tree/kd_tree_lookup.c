@@ -57,7 +57,7 @@ static void push_to_queue (priority_queue* container, query_return element) {
 }
 
 /* Calculates the distance squared between two points a & b */
-static double calculate_square_distance (point* a, point* b) {
+static double calculate_square_distance (const point* a, const point* b) {
     double distance_x = b->x - a->x;
     double distance_y = b->y - a->y;
     return square(distance_x) + square(distance_y);
