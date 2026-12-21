@@ -28,3 +28,5 @@ kd_node* build_kd_tree(point_array p_arr, index_array i_arr, size_t start, size_
 void free_kd_tree(kd_node* node);
 
 priority_queue query_nearest_points (const kd_node* node, const point* target, int k);
+
+void free_priority_queue (priority_queue var);
