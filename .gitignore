@@ -3,3 +3,8 @@
 
 # Build files
 build/
+
+# Compiled Cython files
+*.pyd
+
+PointLib.c
