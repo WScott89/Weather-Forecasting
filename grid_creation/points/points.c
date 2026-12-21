@@ -2,7 +2,8 @@
 
 #include"points.h"
 
-int assign_point (point_array arr, double x, double y, size_t index) {
+/* Assigns a point the the given point_array at a given index */
+static int assign_point (point_array arr, double x, double y, size_t index) {
     // Checks that the index is within the range of the point_array
     if (index >= arr.length) {
         return -1;
@@ -15,7 +16,8 @@ int assign_point (point_array arr, double x, double y, size_t index) {
     return 0;
 }
 
-int assign_value (value_array arr, double v, size_t index) {
+/* Assigns a value to the given value_array at a given value */
+static int assign_value (value_array arr, double v, size_t index) {
     // Checks that the in dex is within the range of the value_array
     if (index >= arr.length) {
         return -1;
@@ -27,7 +29,8 @@ int assign_value (value_array arr, double v, size_t index) {
     return 0;
 }
 
-point_array allocate_memory_point_array (size_t n) {
+/* Allocates memory for a point array */
+static point_array allocate_memory_point_array (size_t n) {
     point* arr = NULL;
     point_array var;
 
@@ -54,6 +57,7 @@ point_array allocate_memory_point_array (size_t n) {
     return var;
 }
 
+/* Builds an index_array to correspond to the given point_array */
 index_array build_index_array (const point_array points) {
     size_t* arr = NULL;
     index_array var;
@@ -85,7 +89,8 @@ index_array build_index_array (const point_array points) {
     return var;
 }
 
-value_array allocate_memory_value_array (size_t n) {
+/* Allocates memory for a value array */
+static value_array allocate_memory_value_array (size_t n) {
     double* arr = NULL;
     value_array var;
 
@@ -112,6 +117,7 @@ value_array allocate_memory_value_array (size_t n) {
     return var;
 }
 
+/* Frees memory for a point_array */
 void free_point_array (point_array *arr) {
     if (arr != NULL) {
         // Remove reference to elements
@@ -123,6 +129,7 @@ void free_point_array (point_array *arr) {
     }
 }
 
+/* Frees memory for an index_array*/
 void free_index_array (index_array *arr) {
     if (arr != NULL) {
         // Remove reference to elements
@@ -134,6 +141,7 @@ void free_index_array (index_array *arr) {
     }
 }
 
+/* Frees memory for a value_array */
 void free_value_array (value_array *arr) {
     if (arr != NULL) {
         // Remove reference to elements
