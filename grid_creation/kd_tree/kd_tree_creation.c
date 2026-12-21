@@ -78,15 +78,17 @@ static void quickselect (point_array p_arr, index_array i_arr, size_t low, size_
     size_t pivot_index;
 
     while (low < high) {
-
+        // Partition around a pivot, pivot_index is the final point the pivot is at
         pivot_index = partition(
             p_arr, i_arr, low, high, axis
         );
 
+        // If pivot is at the median index the median has been found
         if (median == pivot_index) {
             return;
         }
 
+        // Continue searching the respective side of the pivot
         if (median < pivot_index) {
             high = pivot_index;
         } else {
@@ -159,6 +161,7 @@ void free_kd_tree (kd_node* node) {
         return;
     }
 
+    // Free nodes recursively
     free_kd_tree(node->left);
     free_kd_tree(node->right);
 

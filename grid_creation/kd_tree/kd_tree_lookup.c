@@ -1,5 +1,8 @@
+#include<stdint.h>
+
 #include"kd_tree.h"
 
+/* Squares a given number */
 static inline double square(double a) {
     return a * a;
 }
@@ -9,6 +12,9 @@ static inline int compare_query_return (query_return a, query_return b) {
     return a.distance > b.distance;
 }
 
+/*  Adds the given element to the container (pointer to a priority_queue struct) if the distance is 
+    less than other elements currently in the queue or the queue is not full length
+*/
 static void push_to_queue (priority_queue* container, query_return element) {
     size_t index;
     int fit = 0;
@@ -50,12 +56,16 @@ static void push_to_queue (priority_queue* container, query_return element) {
     return;
 }
 
+/* Calculates the distance squared between two points a & b */
 static double calculate_square_distance (point* a, point* b) {
     double distance_x = b->x - a->x;
     double distance_y = b->y - a->y;
     return square(distance_x) + square(distance_y);
 }
 
+/*  Searches a kd_node for points that could be put into the container (priority_queue) given their
+    distance from a target. Used for Inverse Distance Weighting Interpolation
+*/
 static void search_node (const kd_node* node, const point* target, priority_queue* container) {
     kd_node* near_branch;
     kd_node* far_branch;
@@ -110,10 +120,12 @@ static void search_node (const kd_node* node, const point* target, priority_queu
     }
 }
 
+/* Allocates memory for a priority queue */
 static priority_queue allocate_memory_priority_queue (int k) {
     priority_queue var;
     query_return* arr = NULL;
 
+    // Error case
     var.max_queue_length = 0;
     var.current_length = 0;
     var.elements = arr;
@@ -136,6 +148,31 @@ static priority_queue allocate_memory_priority_queue (int k) {
     return var;
 } 
 
-priority_queue* query_nearest_points (const kd_node* node, const point* target, int k) {
+/*  Finds the k closest points in a K-Dimensional tree to a given target point and returns them
+    as a priority_queue struct. The parameter node should be entered as the root node of the kd
+    tree.
+*/
+priority_queue query_nearest_points (const kd_node* node, const point* target, int k) {
+    priority_queue container = allocate_memory_priority_queue(k);
 
+    // Error case
+    if (container.max_queue_length == 0) {
+        return container;
+    }
+
+    // Search the KD tree
+    search_node(node, target, &container);
+
+    return container;
+}
+
+/* Frees memory for a priority queue */
+void free_priority_queue (priority_queue var) {
+    if (var.elements != NULL) {
+        free(var.elements);
+        var.elements = NULL;
+    }
+
+    var.max_queue_length = 0;
+    var.current_length = 0;
 }
