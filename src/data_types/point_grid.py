@@ -4,6 +4,8 @@ class PyPoint:
         self.x = x
         self.y = y
 
+EmptyPyPoint = PyPoint(None, None)
+
 class PyPointGrid:
     """ Constructs a grid of two dimensional points using the given parameters
         and stores them for use in constructing the node network.

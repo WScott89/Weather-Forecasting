@@ -41,6 +41,7 @@ from src.data_types.point_grid import (
 )
 
 cdef point_array create_point_array(list[tuple] py_points):
+    """ Creates a C point_array struct from a given python list of points """
     cdef size_t i
     cdef size_t length = len(py_points)
 
@@ -58,6 +59,7 @@ cdef point_array create_point_array(list[tuple] py_points):
     return arr
 
 cdef value_array create_value_array(list[float] py_values):
+    """ Creates a C value_array struct from a given python list of values """
     cdef size_t i
     cdef size_t length = len(py_values)
 
@@ -75,6 +77,20 @@ cdef value_array create_value_array(list[float] py_values):
     return arr
 
 def InterpolateWeatherFieldParameters(true_array: WeatherNodeTrueArray, point_grid: PyPointGrid) -> NodeArray:
+    """ Interpolates parameters for a set of points described by a PyPointGrid object using a given dataset
+        WeatherNodeTrueArray. Uses Inverse Distance Weighting interpolation to estimate temperature, humidity, 
+        wind_speed, wind_direction, precipitation and pressure at a given geographical point. Returns the set
+        of interpolated points as a NodeArray object.
+
+        Args:
+            true_array (WeatherNodeTrueArray): The dataset of WeatherNodeTrue objects used for interpolation
+
+            point_grid (PyPointGrid): Ordered grid of points. A Node is interpolated for every point in this grid
+        Returns:
+            NodeArray: An array organised by row and column of all interpolated points and their WeatherData
+
+    """
+
     cdef point_array point_array_true
     cdef index_array index_array_true
     cdef value_array temperature_array_true
