@@ -1,4 +1,4 @@
-#include"idw.h"
+#include"inverse_distance_weighting.h"
 
 #include<math.h>
 
@@ -93,13 +93,15 @@ weight_array get_idw_weights (const kd_node* tree, const point* target, int k) {
     arr = allocate_memory_weight_array(num_points);
 
     for (size_t i = 0; i < nearest.current_length; i++) {
-        // If coordinates match (distance = 0)
+        // If coordinates match (distance == 0)
         if (nearest.elements[i].distance == 0) {
             exact_index = nearest.elements[i].index;
             point_match = 1;
             break;
         }
 
+        // No squaring or sqrt needed since the inverse square formula is 1/d^2 but we
+        // already have the squared distance
         weight = 1.0 / nearest.elements[i].distance;
         assign_weight(&arr, weight, nearest.elements[i].index, i);
     }
@@ -142,6 +144,7 @@ double interpolate_value_idw (const weight_array* weights, const value_array* gi
     }
 
     if (weight_sum = 0.0) {
+        // Return Not A Number
         return NAN;
     }
 

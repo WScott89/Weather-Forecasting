@@ -1,7 +1,5 @@
-
-
 add_library(interpolation
-    idw.c
+    inverse_distance_weighting.c
 )
 
 target_include_directories(interpolation PUBLIC

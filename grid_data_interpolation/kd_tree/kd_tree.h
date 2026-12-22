@@ -26,7 +26,7 @@ typedef struct priority_queue {
     query_return* elements;    
 } priority_queue;
 
-kd_node* build_kd_tree(point_array p_arr, index_array i_arr, size_t start, size_t end, int axis);
+kd_node* build_kd_tree(point_array p_arr, index_array i_arr, size_t start, size_t end, int depth);
 
 void free_kd_tree(kd_node* node);
 

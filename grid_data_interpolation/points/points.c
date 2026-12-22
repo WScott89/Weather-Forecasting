@@ -3,34 +3,30 @@
 #include"points.h"
 
 /* Assigns a point the the given point_array at a given index */
-static int assign_point (point_array arr, double x, double y, size_t index) {
+void assign_point (point_array arr, double x, double y, size_t index) {
     // Checks that the index is within the range of the point_array
     if (index >= arr.length) {
-        return -1;
+        return;
     }   
 
     // Assigns the point at the given index 
     arr.elements[index].x = x;
     arr.elements[index].y = y;
-
-    return 0;
 }
 
 /* Assigns a value to the given value_array at a given value */
-static int assign_value (value_array arr, double v, size_t index) {
+void assign_value (value_array arr, double v, size_t index) {
     // Checks that the in dex is within the range of the value_array
     if (index >= arr.length) {
-        return -1;
+        return;
     }
     
     // Assigns the value at the given index of the array
     arr.elements[index] = v;
-
-    return 0;
 }
 
 /* Allocates memory for a point array */
-static point_array allocate_memory_point_array (size_t n) {
+point_array allocate_memory_point_array (size_t n) {
     point* arr = NULL;
     point_array var;
 
@@ -90,7 +86,7 @@ index_array build_index_array (const point_array points) {
 }
 
 /* Allocates memory for a value array */
-static value_array allocate_memory_value_array (size_t n) {
+value_array allocate_memory_value_array (size_t n) {
     double* arr = NULL;
     value_array var;
 
