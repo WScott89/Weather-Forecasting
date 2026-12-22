@@ -108,7 +108,7 @@ def InterpolateWeatherFieldParameters(true_array: WeatherNodeTrueArray, point_gr
     cdef size_t y
 
     cdef weight_array weights
-    cdef point* target
+    cdef point target
 
     cdef double temperature
     cdef double humidity
@@ -176,7 +176,7 @@ def InterpolateWeatherFieldParameters(true_array: WeatherNodeTrueArray, point_gr
             target.y = point_grid.grid[y][x].y
 
             # Get weights for idw interpolation
-            weights = get_idw_weights(tree, target, k=5)
+            weights = get_idw_weights(tree, &target, k=5)
 
             # Checks that there was not a match of points
             if weights.length == 0 and weights.i_arr != NULL:
@@ -219,6 +219,9 @@ def InterpolateWeatherFieldParameters(true_array: WeatherNodeTrueArray, point_gr
             # Add node to the NodeArray
             node_array.change_node(node, y, x)
 
+            # Free weights
+            free_weight_array(weights)
+
     # ------------- Free Memory ------------- #
 
     free_point_array(&point_array_true)
@@ -232,6 +235,5 @@ def InterpolateWeatherFieldParameters(true_array: WeatherNodeTrueArray, point_gr
     free_value_array(&pressure_array_true)
 
     free_kd_tree(tree)
-    free_weight_array(weights)
 
     return node_array

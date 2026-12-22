@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from point_grid import PyPoint, EmptyPyPoint
+from .point_grid import PyPoint, EmptyPyPoint
 
 @dataclass
 class WeatherData:
@@ -11,8 +11,11 @@ class WeatherData:
     humidity        :float
     wind_speed      :float
     wind_direction  :float
-    precipiation    :float
+    precipitation   :float
     pressure        :float
+
+    def __str__(self):
+        return f"{self.temperature:.2f}"
 
 @dataclass
 class WeatherNodeTrue:
@@ -24,18 +27,24 @@ class WeatherNodeTrue:
 
 class WeatherNodeTrueArray:
     """ Array of WeatherNodeTrue """
-    def __init__(self, nodes: list[WeatherNodeTrue] = []):
-        self.node_array = nodes
+    def __init__(self, nodes: list[WeatherNodeTrue] | None = None):
+        self.node_array = nodes if nodes is not None else []
 
     def add_node(self, node: WeatherNodeTrue):
         """ Adds a WeatherNodeTrue to the existing array"""
         self.node_array.append(node)
+
+    def __iter__(self):
+        yield from self.node_array
 
 @dataclass
 class Node:
     """ Stores the position and weather parameters of a Node in a NodeArray """
     position    :PyPoint
     weather_data:WeatherData
+
+    def __str__(self):
+        return f"{str(self.position)}:{str(self.weather_data)}"
 
 EmptyWeatherData = WeatherData(None, None, None, None, None, None)
 EmptyNode = Node(EmptyPyPoint, EmptyWeatherData)
@@ -54,7 +63,7 @@ class NodeArray:
 
         for _ in range(self.row):
             self.array.append([
-                EmptyNode for _ in self.col
+                EmptyNode for _ in range(self.col)
             ])
         pass
 
@@ -64,3 +73,15 @@ class NodeArray:
     def change_node(self, node: Node, row: int, col: int):
         """Changes the node at the given row and column in the NodeArray"""
         self.array[row][col] = node
+
+    def __str__(self):
+        string = ""
+
+        for y in range(self.row):
+            row_string = ""
+            for x in range(self.col):
+                row_string += str(self.array[y][x]) + " "
+
+            string += row_string + "\n"
+
+        return string

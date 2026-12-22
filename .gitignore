@@ -3,8 +3,10 @@
 
 # Build files
 build/
+__pycache__/
 
 # Compiled Cython files
 *.pyd
 
-PointLib.c
+# Tests
+test.py

@@ -1,45 +1,64 @@
 find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
 
-set(CYTHON_OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/griddata.c)
+set(CYTHON_SOURCE
+    "${CMAKE_CURRENT_SOURCE_DIR}/_grid_interpolation.pyx"
+)
+
+set(CYTHON_OUTPUT
+    "${CMAKE_CURRENT_BINARY_DIR}/_grid_interpolation.c"
+)
+
+set(CYTHON_DECLARATIONS
+    "${CMAKE_CURRENT_SOURCE_DIR}/declarations"
+)
+
+if(NOT EXISTS "${CYTHON_SOURCE}")
+    message(FATAL_ERROR "Cannot find ${CYTHON_SOURCE}")
+endif()
 
 add_custom_command(
-    OUTPUT ${CYTHON_OUTPUT}
+    OUTPUT "${CYTHON_OUTPUT}"
 
     COMMAND
         ${Python_EXECUTABLE} -m cython
-        --3str
-        -o ${CYTHON_OUTPUT}
-        ${CMAKE_CURRENT_SOURCE_DIR}/griddata.pyx
+        -3
+        -I "${CYTHON_DECLARATIONS}"
+        -o "${CYTHON_OUTPUT}"
+        "${CYTHON_SOURCE}"
 
     DEPENDS
-        ${CMAKE_CURRENT_SOURCE_DIR}/griddata.pyx
-        ${CMAKE_CURRENT_SOURCE_DIR}/points.pxd
-        ${CMAKE_CURRENT_SOURCE_DIR}/kd_tree.pxd
-        ${CMAKE_CURRENT_SOURCE_DIR}/inverse_distance_weighting.pxd
+        "${CYTHON_SOURCE}"
+        "${CYTHON_DECLARATIONS}/points.pxd"
+        "${CYTHON_DECLARATIONS}/kd_tree.pxd"
+        "${CYTHON_DECLARATIONS}/inverse_distance_weighting.pxd"
 
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 
-    COMMENT "Compiling Cython source"
+    COMMENT "Generating C source from Cython"
+    VERBATIM
 )
 
 Python_add_library(
-    griddata_module
+    _grid_interpolation
     MODULE
-    ${CYTHON_OUTPUT}
+    WITH_SOABI
+    "${CYTHON_OUTPUT}"
 )
 
-target_include_directories(griddata_module PRIVATE
-    ${PROJECT_SOURCE_DIR}/points
-    ${PROJECT_SOURCE_DIR}/kd_tree
-    ${PROJECT_SOURCE_DIR}/interpolation
+target_include_directories(_grid_interpolation PRIVATE
+    "${PROJECT_SOURCE_DIR}/points"
+    "${PROJECT_SOURCE_DIR}/kd_tree"
+    "${PROJECT_SOURCE_DIR}/interpolation"
 )
 
-target_link_libraries(griddata_module PRIVATE
+target_link_libraries(_grid_interpolation PRIVATE
     points
     kd_tree
     interpolation
 )
 
-set_target_properties(griddata_module PROPERTIES
-    OUTPUT_NAME griddata
+install(
+    TARGETS _grid_interpolation
+    LIBRARY DESTINATION grid_interpolation
+    RUNTIME DESTINATION grid_interpolation
 )
