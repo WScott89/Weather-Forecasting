@@ -45,7 +45,7 @@ static weight_array allocate_memory_weight_array (int k) {
 /* Assign a weight and true_index to the index position of a weight_array */
 static void assign_weight(weight_array* arr, double var, size_t true_index, size_t index) {
     // If index is outside the weight array length'
-    if (arr->length < index) {
+    if (index >= arr->length) {
         return;
     }
 
@@ -143,7 +143,7 @@ double interpolate_value_idw (const weight_array* weights, const value_array* gi
         weight_sum   += weights->w_arr[i];
     }
 
-    if (weight_sum = 0.0) {
+    if (weight_sum == 0.0) {
         // Return Not A Number
         return NAN;
     }
